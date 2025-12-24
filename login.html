@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login - Recadastramento Imobiliário</title>
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+      /* Cores inspiradas na logomarca */
+      :root {
+        --red: #b82f2f;
+        --red-dim: rgba(184, 47, 47, 0.9);
+        --dark: #2f3033;
+        --muted: #cfcfd1;
+        --bg: #0f1011;
+        --glass: rgba(255, 255, 255, 0.03);
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --max-width: 1120px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        background: radial-gradient(
+            circle at 10% 12%,
+            rgba(184, 47, 47, 0.05),
+            transparent 10%
+          ),
+          radial-gradient(
+            circle at 92% 88%,
+            rgba(47, 47, 47, 0.03),
+            transparent 12%
+          ),
+          var(--bg);
+        color: #efefef;
+      }
+
+      /* Center container */
+      .container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: var(--max-width);
+        display: grid;
+        grid-template-columns: 1fr 420px; /* left brand | right form */
+        gap: 0;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.015),
+          rgba(0, 0, 0, 0.06)
+        );
+      }
+
+      /* BRAND (left) */
+      .brand {
+        padding: 36px 40px;
+        background: linear-gradient(
+          180deg,
+          rgba(66, 66, 69, 0.04),
+          rgba(0, 0, 0, 0.12)
+        );
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        justify-content: center;
+        position: relative;
+        min-height: 360px;
+      }
+      .brand .logo-area {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      .brand img {
+        width: 160px;
+        max-width: 38%;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.6));
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 28px;
+        color: var(--red);
+        letter-spacing: 1px;
+      }
+      .brand p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.3;
+        font-size: 14px;
+        max-width: 44ch;
+      }
+
+      /* Decorative arc using pseudo elements + dots */
+      .brand::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: 36px;
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(
+            circle at 10% 20%,
+            rgba(184, 47, 47, 0.08) 0%,
+            transparent 20%
+          ),
+          transparent;
+        pointer-events: none;
+        transform: rotate(12deg);
+        opacity: 0.95;
+      }
+
+      /* FORM (right) */
+      .form-area {
+        padding: 34px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.01),
+          transparent
+        );
+        min-height: 360px;
+      }
+      .form-area h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #fff;
+      }
+      .form-area p.sub {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      form.login-form {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      label {
+        font-size: 13px;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .input {
+        position: relative;
+        display: block;
+        width: 100%;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 14px 48px 14px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: var(--glass);
+        color: #fff;
+        outline: none;
+        font-size: 15px;
+        transition: box-shadow 0.18s, border-color 0.18s, transform 0.12s;
+      }
+      input::placeholder {
+        color: rgba(255, 255, 255, 0.34);
+      }
+      input:focus {
+        border-color: var(--red);
+        box-shadow: 0 10px 30px rgba(184, 47, 47, 0.07);
+        transform: translateY(-1px);
+      }
+
+      /* icons right side */
+      .field-tools {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        pointer-events: none;
+      }
+      .field-tools button {
+        pointer-events: auto;
+        border: 0;
+        background: transparent;
+        color: #e6e6e6;
+        padding: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .field-tools button:focus {
+        outline: 2px solid rgba(184, 47, 47, 0.18);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .remember {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .remember input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--red);
+      }
+
+      /* Button */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, var(--red), #8f2b2b);
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 15px;
+        box-shadow: 0 10px 30px rgba(184, 47, 47, 0.18);
+        min-height: 48px;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn[disabled] {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.12);
+        border-top-color: #fff;
+        animation: spin 0.9s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .flash {
+        display: none;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-left: 6px;
+      }
+      .flash.ok {
+        background: rgba(46, 204, 113, 0.06);
+        color: var(--success);
+        border: 1px solid rgba(46, 204, 113, 0.06);
+      }
+      .flash.err {
+        background: rgba(231, 76, 60, 0.05);
+        color: var(--danger);
+        border: 1px solid rgba(231, 76, 60, 0.05);
+      }
+
+      .error {
+        color: var(--danger);
+        font-size: 13px;
+        display: none;
+      }
+
+      /* Helper text & footer */
+      .helper {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+
+      /* Responsive: tablets and phones */
+      @media (max-width: 980px) {
+        .card {
+          grid-template-columns: 1fr 1fr;
+        }
+        .brand img {
+          width: 130px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        /* Stack layout for mobile: logo on top, form below */
+        .card {
+          grid-template-columns: 1fr;
+        }
+        .brand {
+          padding: 22px;
+          text-align: center;
+          align-items: center;
+          min-height: 170px;
+        }
+        .brand img {
+          width: 140px;
+          max-width: 60%;
+        }
+        .brand::after {
+          display: none;
+        }
+        .form-area {
+          padding: 20px;
+        }
+        .form-area h2 {
+          font-size: 18px;
+          text-align: left;
+        }
+        .row {
+          justify-content: space-between;
+        }
+        input[type="text"],
+        input[type="password"] {
+          padding: 16px 48px 16px 14px;
+          font-size: 16px;
+        }
+        .btn {
+          width: 100%;
+          min-height: 52px;
+          font-size: 16px;
+        }
+        .field-tools {
+          right: 8px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .brand img {
+          width: 120px;
+        }
+        label,
+        .remember,
+        .helper {
+          font-size: 13px;
+        }
+        input[type="text"],
+        input[type="password"] {
+          padding: 14px 44px 14px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card" role="main" aria-label="Tela de Login">
+        <!-- Brand / logo area -->
+        <div class="brand" aria-hidden="false">
+          <div
+            class="logo-area"
+            style="
+              width: 100%;
+              align-items: center;
+              justify-content: flex-start;
+            "
+          >
+            <!-- Substitua "logo.png" pelo arquivo real da sua logo -->
+            <img src="logo.png" alt="Logomarca - Recadastramento Imobiliário" />
+            <div>
+              <h1>RCA</h1>
+              <p style="font-weight: 600; margin-top: 4px">
+                Recadastramento Imobiliário
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form area -->
+        <div class="form-area" aria-live="polite">
+          <h2>Entrar na sua conta</h2>
+          <p class="sub">Use seu usuário (e-mail ou matrícula) e senha</p>
+
+          <form class="login-form" novalidate>
+            <div class="input">
+              <label for="username">Usuário</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                placeholder="ex: funcionario@municipio.gov.br ou matrícula"
+                autocomplete="username"
+                required
+                aria-required="true"
+              />
+              <div class="field-tools" aria-hidden="true">
+                <!-- small user icon -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12z"
+                    fill="#d8d8d8"
+                  />
+                  <path
+                    d="M2 21c0-4.4 3.6-8 8-8h4c4.4 0 8 3.6 8 8v1H2v-1z"
+                    fill="#cfcfcf"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="input" style="margin-top: 4px">
+              <label for="password">Senha</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+                required
+                minlength="6"
+                aria-required="true"
+              />
+              <div class="field-tools">
+                <button
+                  type="button"
+                  id="togglePassword"
+                  aria-pressed="false"
+                  title="Mostrar/ocultar senha"
+                >
+                  <svg
+                    id="eyeOpen"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7z"
+                      fill="#dcdcdc"
+                    />
+                    <path
+                      d="M12 9.75A2.25 2.25 0 1 1 9.75 12 2.25 2.25 0 0 1 12 9.75z"
+                      fill="#fff"
+                    />
+                  </svg>
+                  <svg
+                    id="eyeClosed"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    style="display: none"
+                  >
+                    <path
+                      d="M2 12s3-7 10-7c1.8 0 3.5.4 4.9 1.1L6.9 18.1A10 10 0 0 1 2 12z"
+                      fill="#dcdcdc"
+                    />
+                    <path
+                      d="M2 2l20 20"
+                      stroke="#fff"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top: 2px">
+              <label class="remember"
+                ><input type="checkbox" id="remember" name="remember" />
+                Lembrar-me</label
+              >
+              <a
+                href="#"
+                style="
+                  color: var(--red);
+                  font-size: 14px;
+                  text-decoration: none;
+                "
+                >Esqueci a senha</a
+              >
+            </div>
+
+            <div
+              style="
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                margin-top: 6px;
+              "
+            >
+              <button
+                class="btn"
+                id="loginBtn"
+                type="submit"
+                aria-label="Entrar"
+              >
+                <span class="btn-text">Entrar</span>
+                <span
+                  class="spinner"
+                  style="display: none"
+                  aria-hidden="true"
+                ></span>
+              </button>
+              <div
+                id="statusFlash"
+                class="flash"
+                role="status"
+                aria-live="polite"
+              ></div>
+            </div>
+
+            <div class="error" id="errorText" role="alert"></div>
+
+            <p class="helper">
+              Caso seja necessário, contate o administrador da prefeitura para
+              recuperar seu acesso.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      $(function () {
+        var $form = $(".login-form");
+        var $username = $("#username");
+        var $password = $("#password");
+        var $btn = $("#loginBtn");
+        var $spinner = $btn.find(".spinner");
+        var $status = $("#statusFlash");
+        var $error = $("#errorText");
+        var $toggle = $("#togglePassword");
+        var MIN_PASS = 6;
+
+        // Toggle password visibility
+        $toggle.on("click", function () {
+          var isHidden = $password.attr("type") === "password";
+          if (isHidden) {
+            $password.attr("type", "text");
+            $("#eyeOpen").hide();
+            $("#eyeClosed").show();
+            $(this).attr("aria-pressed", "true");
+          } else {
+            $password.attr("type", "password");
+            $("#eyeOpen").show();
+            $("#eyeClosed").hide();
+            $(this).attr("aria-pressed", "false");
+          }
+          // Keep cursor at end
+          $password
+            .get(0)
+            .setSelectionRange($password.val().length, $password.val().length);
+          $password.focus();
+        });
+
+        // Form submit (front-end validation + simulated auth)
+        $form.on("submit", function (e) {
+          e.preventDefault();
+          $error.hide().text("");
+          $status.hide().removeClass("ok err");
+
+          var user = $username.val().trim();
+          var pass = $password.val();
+
+          if (!user) {
+            $error.text("Por favor, informe o usuário.").show();
+            $username.focus();
+            return;
+          }
+          if (!pass || pass.length < MIN_PASS) {
+            $error
+              .text("A senha precisa ter ao menos " + MIN_PASS + " caracteres.")
+              .show();
+            $password.focus();
+            return;
+          }
+
+          // start loading state
+          $btn.prop("disabled", true);
+          $spinner.show();
+          $(".btn-text").css("opacity", 0.25);
+
+          // Replace this simulated call with real AJAX to your backend (HTTPS)
+          setTimeout(function () {
+            var ok = (user.toLowerCase() === "admin" && pass === "123456");
+
+            if (ok) {
+              localStorage.setItem('rca_userName', user);
+              $status
+                .text("Autenticado. Redirecionando...")
+                .addClass("ok")
+                .show();
+              // simulate redirect
+              setTimeout(function () {
+                $status
+                  .text("Bem Vindo(a).")
+                  .addClass("ok");
+                $spinner.hide();
+                $btn.prop("disabled", false);
+                $(".btn-text").css("opacity", 1);
+                window.location.href = "home.html";
+              }, 800);
+            } else {
+              $status
+                .text("Usuário ou senha inválidos.")
+                .addClass("err")
+                .show();
+              $spinner.hide();
+              $btn.prop("disabled", false);
+              $(".btn-text").css("opacity", 1);
+            }
+          }, 900);
+        });
+
+        // Optional: support submit on Enter inside inputs
+        $username.add($password).on("keypress", function (e) {
+          if (e.which === 13) {
+            $form.submit();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

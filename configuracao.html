@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Configurações - RCA</title>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    :root{
+      --red:#b82f2f;
+      --bg:#0f1011;
+      --muted:#cfcfd1;
+      --glass:rgba(255,255,255,0.03);
+      --card: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(0,0,0,0.06));
+      --max-width:980px;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      --accent: rgba(184,47,47,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; font-family:Inter, "Segoe UI", Roboto, Arial; background:linear-gradient(180deg,#080809,#0f1012); color:#eef0f1; -webkit-font-smoothing:antialiased;}
+    .app{ max-width:var(--max-width); margin:18px auto; border-radius:14px; overflow:hidden; box-shadow:0 22px 60px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.03); background:var(--card); display:flex; flex-direction:column; min-height:calc(100vh - 36px); }
+    header{ display:flex; align-items:center; gap:12px; padding:12px 16px; background:linear-gradient(90deg, rgba(0,0,0,0.16), transparent); }
+    header img.logo{ height:44px; width:auto; filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6)); }
+    header .title{ display:flex; flex-direction:column; line-height:1; }
+    header .app-name{ color:var(--red); font-weight:700; font-size:16px; }
+    header .app-sub{ color:var(--muted); font-size:13px; margin-top:2px; }
+    main{ padding:18px; overflow:auto; flex:1 1 auto; }
+    .user-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+    .user-info{ display:flex; gap:12px; align-items:center; }
+    .avatar{ width:56px; height:56px; border-radius:12px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--red); font-weight:800; font-size:18px; }
+    .welcome{ display:flex; flex-direction:column; }
+    .welcome .name{ font-size:16px; font-weight:700; color:#fff; }
+    .welcome .sub{ color:var(--muted); font-size:13px; margin-top:4px; }
+
+    .stats{ display:grid; grid-template-columns:repeat(1,1fr); gap:12px; margin-bottom:16px; }
+    .card{ border-radius:12px; padding:12px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04)); border:1px solid rgba(255,255,255,0.03); display:flex; flex-direction:column; gap:8px; }
+    .card h4{ margin:0; color:var(--muted); font-size:13px; }
+    .metrics{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .metric{ background:rgba(255,255,255,0.02); padding:10px 12px; border-radius:10px; min-width:160px; display:flex; flex-direction:column; }
+    .metric .label{ color:var(--muted); font-size:13px; }
+    .metric .value{ color:#fff; font-weight:800; font-size:20px; margin-top:6px; }
+
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    .btn{ padding:10px 14px; border-radius:10px; border:none; background:var(--red); color:#fff; font-weight:700; cursor:pointer; box-shadow: 0 10px 30px rgba(184,47,47,0.14); }
+    .btn.secondary{ background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.04); box-shadow:none; }
+    .small{ color:var(--muted); font-size:13px; }
+    .info-line{ color:var(--muted); font-size:13px; margin-top:8px; }
+
+    .backup-area{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .file-link{ color:var(--red); text-decoration:none; font-weight:700; }
+
+    .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom: calc(72px + var(--safe-bottom)); background: rgba(0,0,0,0.75); color:#fff; padding:10px 14px; border-radius:10px; display:none; z-index:60; border:1px solid rgba(255,255,255,0.04); }
+
+    /* Bottom navigation (app style) */
+    nav.bottom-nav{
+      position:sticky;
+      bottom:0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.16), transparent);
+      padding:8px calc(12px + env(safe-area-inset-left)) calc(12px + var(--safe-bottom)) calc(12px + env(safe-area-inset-right));
+      display:flex;
+      justify-content:center;
+    }
+    .nav-inner{
+      width:100%;
+      max-width:640px;
+      background: rgba(18,18,18,0.45);
+      border-radius:999px;
+      padding:8px;
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      border:1px solid rgba(255,255,255,0.02);
+      box-shadow:0 8px 30px rgba(0,0,0,0.6);
+    }
+    .nav-item{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+      padding:8px 6px;
+      color:var(--muted);
+      text-decoration:none;
+      font-size:12px;
+      border-radius:8px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .nav-item.active{
+      color:#fff;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(184,47,47,0.06));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+    .nav-item svg{ width:20px; height:20px; fill:currentColor; }
+
+    @media (min-width:880px){
+      .stats{ grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app" role="application" aria-label="Configurações - RCA">
+  <header>
+    <img src="logo.png" alt="Logomarca" class="logo">
+    <div class="title">
+      <div class="app-name">RCA</div>
+      <div class="app-sub">Configurações</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="user-row">
+      <div class="user-info">
+        <div id="userAvatar" class="avatar">U</div>
+        <div class="welcome">
+          <div class="name" id="userName">Usuário</div>
+          <div class="sub">Perfil logado</div>
+        </div>
+      </div>
+
+      <div style="text-align:right;">
+        <div class="small">Última sincronização:</div>
+        <div id="lastSync" class="small" style="font-weight:700; color:#fff;">--</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="card">
+        <h4>Imóveis</h4>
+        <div class="metrics">
+          <div class="metric"><div class="label">Inseridos na carga</div><div id="imoveisCarga" class="value">0</div></div>
+          <div class="metric"><div class="label">Recadastrados</div><div id="imoveisRecad" class="value">0</div></div>
+          <div class="metric"><div class="label">Cadastrados (total)</div><div id="imoveisTotal" class="value">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Contribuintes</h4>
+        <div class="metrics">
+          <div class="metric"><div class="label">Inseridos na carga</div><div id="contribCarga" class="value">0</div></div>
+          <div class="metric"><div class="label">Recadastrados</div><div id="contribRecad" class="value">0</div></div>
+          <div class="metric"><div class="label">Cadastrados (total)</div><div id="contribTotal" class="value">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Bairros</h4>
+        <div class="metrics">
+          <div class="metric"><div class="label">Recebidos na carga</div><div id="bairrosCarga" class="value">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Logradouros</h4>
+        <div class="metrics">
+          <div class="metric"><div class="label">Recebidos na carga</div><div id="logradCarga" class="value">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn" id="btnRecalc">Recalcular contagens</button>
+      <button class="btn secondary" id="btnClear">Limpar estatísticas locais</button>
+    </div>
+
+    <div class="card">
+      <h4>Backup do banco local</h4>
+      <div class="backup-area">
+        <div>
+          <div class="small">Gerar arquivo de backup (JSON) com as chaves locais iniciadas em "rca_".</div>
+          <div class="small">Em seguida, envie por e-mail para: <strong>josericardodatrindadejesus@gmail.com</strong></div>
+        </div>
+
+        <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+          <button class="btn" id="btnBackup">Gerar backup & compartilhar</button>
+          <a id="downloadLink" class="file-link" style="display:none;" download>Baixar backup</a>
+        </div>
+      </div>
+
+      <div class="info-line" style="margin-top:10px;">
+        Se seu dispositivo suportar "Compartilhar arquivos" (Web Share API), o backup será enviado diretamente para o app de e-mail. Caso contrário, faça o download e anexe manualmente ao e-mail para o destinatário acima.
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav" role="navigation" aria-label="Menu principal">
+    <div class="nav-inner" role="menubar">
+      <div class="nav-item" data-tab="home" role="menuitem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V11.5z"/></svg>
+        <div>Home</div>
+      </div>
+      <div class="nav-item" data-tab="imovel" role="menuitem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v8h6v-6h6v6h6v-8L12 3z"/></svg>
+        <div>Imóvel</div>
+      </div>
+      <div class="nav-item" data-tab="contrib" role="menuitem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>
+        <div>Contribuinte</div>
+      </div>
+      <div class="nav-item active" data-tab="config" role="menuitem" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6A3.4 3.4 0 1 1 12 15.4 3.4 3.4 0 0 1 12 8.6z"/><path d="M19.4 10a7.9 7.9 0 0 0 0 4l2.2 1.7-1.9 3.3-2.6-1a8 8 0 0 1-3.6 2.1l-.4 2.8h-3.5l-.4-2.8a8 8 0 0 1-3.6-2.1l-2.6 1L1.4 16 3.6 14a7.9 7.9 0 0 0 0-4L1.4 8.3 3.3 5 5.9 6a8 8 0 0 1 3.6-2.1L10 1h3.5l.4 2.9a8 8 0 0 1 3.6 2.1l2.6-1L22.6 8z"/></svg>
+        <div>Config</div>
+      </div>
+    </div>
+  </nav>
+  <script>
+    $('.nav-item').on('click', function(){
+      var tab = $(this).data('tab');
+      if(tab === 'home') window.location.href = 'home.html';
+      else if(tab === 'imovel') window.location.href = 'imovel.html';
+      else if(tab === 'contrib') window.location.href = 'contribuinte.html';
+      else if(tab === 'config') window.location.href = 'configuracao.html';
+    });
+    $('.nav-item').attr('tabindex', 0).on('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ $(this).trigger('click'); e.preventDefault(); }
+    });
+  </script>
+
+  <script>
+  $(function(){
+
+    // utilities
+    function toast(msg, t){
+      t = t || 2500;
+      $('#toast').stop(true,true).text(msg).fadeIn(160);
+      setTimeout(function(){ $('#toast').fadeOut(200); }, t);
+    }
+    function onlyDigits(s){ return String(s||'').replace(/\D/g,''); }
+
+    // load UI initial
+    function loadUser(){
+      var name = localStorage.getItem('rca_userName') || 'Usuário';
+      $('#userName').text(name);
+      $('#userAvatar').text((name.split(' ').slice(0,2).map(s=>s[0]).join('')||'U').toUpperCase());
+      var last = localStorage.getItem('rca_lastSync') || '--';
+      $('#lastSync').text(last);
+    }
+
+    function safeParse(k){
+      try{ var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch(e){ return null; }
+    }
+
+    function recalcCounts(){
+      // load counts from rca_counts first (these represent quantities received in carga)
+      var counts = safeParse('rca_counts') || {};
+      
+      var contribCarga = parseInt(counts.contrib||0,10);
+      var bairrosCarga = parseInt(counts.bairros||0,10);
+      var logradCarga = parseInt(counts.lograd||0,10);
+
+      // totals from local arrays
+      var imoveis = safeParse('rca_imoveis') || [];
+      var contribs = safeParse('rca_contribs') || [];
+      var bairros = safeParse('rca_bairros') || [];
+      var lograd = safeParse('rca_logradouros') || [];
+
+      var imoveisCarga = imoveis.filter(i => i && (i.situacao==='Importado')).length;
+      var imoveisTotal = imoveis.length;
+      var imoveisRecad = imoveis.filter(i => i && (i.recadastrado===true || i.recadastrado==='true')).length;
+
+      var contribTotal = contribs.length || 0;
+      var contribRecad = contribs.filter(c => c && (c.recadastrado===true || c.recadastrado==='true')).length || 0;
+
+      // Update UI
+      $('#imoveisCarga').text(imoveisCarga);
+      $('#imoveisRecad').text(imoveisRecad);
+      $('#imoveisTotal').text(imoveisTotal);
+
+      $('#contribCarga').text(contribCarga);
+      $('#contribRecad').text(contribRecad);
+      $('#contribTotal').text(contribTotal);
+
+      $('#bairrosCarga').text(bairrosCarga || (bairros && bairros.length) || 0);
+      $('#logradCarga').text(logradCarga || (lograd && lograd.length) || 0);
+      toast('Contagens recalculadas');
+    }
+
+    // initial
+    loadUser();
+    recalcCounts();
+
+    // handlers
+    $('#btnRecalc').on('click', function(){ recalcCounts(); });
+
+    $('#btnClear').on('click', function(){
+      if(!confirm('Deseja limpar as estatísticas locais (não apaga os dados principais)?')) return;
+      // For demo: clear counts only
+      localStorage.removeItem('rca_counts');
+      localStorage.setItem('rca_counts', JSON.stringify({imoveis:0, contrib:0, bairros:0, lograd:0}));
+      localStorage.setItem('rca_lastSync', new Date().toISOString());
+      loadUser();
+      recalcCounts();
+      toast('Estatísticas locais reinicializadas.');
+    });
+
+    /* ---------------------------
+       Backup: cria JSON com todas as chaves locais que começam com "rca_"
+       --------------------------- */
+    function buildBackupPayload(){
+      var payload = { metadata: { generatedAt: new Date().toISOString(), user: localStorage.getItem('rca_userName') || null }, data:{} };
+      for(var i=0;i<localStorage.length;i++){
+        var key = localStorage.key(i);
+        if(key && key.indexOf('rca_') === 0){
+          try{ payload.data[key] = JSON.parse(localStorage.getItem(key)); } catch(e){ payload.data[key] = localStorage.getItem(key); }
+        }
+      }
+      return payload;
+    }
+
+    function downloadBlob(blob, filename){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 600);
+    }
+
+    $('#btnBackup').on('click', async function(){
+      try{
+        var payload = buildBackupPayload();
+        var text = JSON.stringify(payload, null, 2);
+        var filename = 'rca_backup_' + new Date().toISOString().replace(/[:.]/g,'-') + '.json';
+        var blob = new Blob([text], {type:'application/json'});
+
+        // Try Web Share API with file (mobile browsers that support it)
+        var canShareFile = false;
+        try{
+          if(navigator.canShare && window.File){
+            var file = new File([blob], filename, { type: 'application/json' });
+            if(navigator.canShare({ files: [file] })){
+              canShareFile = true;
+              await navigator.share({
+                files: [file],
+                title: 'Backup RCA',
+                text: 'Backup do banco local RCA gerado em ' + new Date().toLocaleString()
+              });
+              toast('Compartilhamento iniciado (selecione o app de e-mail).');
+              return;
+            }
+          }
+        } catch(e){
+          // ignore - fallback to download + mailto
+          console.warn('Web Share failed:', e);
+        }
+
+        // Fallback: criar link de download e instruir envio por e-mail
+        downloadBlob(blob, filename);
+        $('#downloadLink').attr('href', URL.createObjectURL(blob)).attr('download', filename).show().text('Baixar ' + filename);
+        // open mailto prefilled (no attachment possible via mailto)
+        var recipient = 'josericardodatrindadejesus@gmail.com';
+        var subject = encodeURIComponent('Backup RCA - ' + new Date().toLocaleString());
+        var body = encodeURIComponent('Olá,\n\nSegue backup do banco local RCA gerado em ' + new Date().toLocaleString() + '.\n\nPor favor, anexe o arquivo de backup que você acabou de baixar ('+filename+') e envie para este e-mail.\n\nAtenciosamente,');
+        // open mail client
+        window.location.href = 'mailto:' + recipient + '?subject=' + subject + '&body=' + body;
+        toast('Backup gerado. Faça o download e anexe ao e-mail (se necessário).', 5000);
+      }catch(err){
+        console.error(err);
+        toast('Erro ao gerar backup: ' + (err && err.message ? err.message : String(err)), 4000);
+      }
+    });
+
+    // keyboard nav for bottom menu (demo)
+    $('.nav-item').attr('tabindex',0).on('keydown click', function(e){
+      if(e.type === 'click' || e.key === 'Enter' || e.key === ' '){
+        var tab = $(this).data('tab');
+        if(tab === 'home') window.location.href = 'home.html';
+        else if(tab === 'imovel') window.location.href = 'imovel.html';
+        else if(tab === 'contrib') window.location.href = 'contribuinte.html';
+        else if(tab === 'config') window.location.href = 'configuracao.html';
+      }
+    });
+
+    // Update lastSync when local storage changes (helpful if another screen updates)
+    window.addEventListener('storage', function(e){
+      if(e.key && e.key.indexOf('rca_') === 0){
+        const dataBrasil = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }).replace(',', '');
+
+        $('#lastSync').text(localStorage.getItem('rca_lastSync') || dataBrasil);
+        recalcCounts();
+      }
+    });
+
+  });
+</script>
+
+</body>
+</html>

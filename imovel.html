@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Imóveis - RCA</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <style>
+      :root {
+        --red: #b82f2f;
+        --bg: #0f1011;
+        --muted: #cfcfd1;
+        --glass: rgba(255, 255, 255, 0.03);
+        --card: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.015),
+          rgba(0, 0, 0, 0.06)
+        );
+        --max-width: 1100px;
+        --safe-bottom: env(safe-area-inset-bottom, 12px);
+        --accent: rgba(184, 47, 47, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      option {
+        background-color: #fff;
+        color: #000;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        background: linear-gradient(180deg, #080809 0%, #0f1012 100%);
+        color: #eef0f1;
+        -webkit-font-smoothing: antialiased;
+      }
+      .app {
+        max-width: var(--max-width);
+        margin: 18px auto;
+        background: var(--card);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - 36px);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent);
+      }
+      header img.logo {
+        height: 44px;
+        width: auto;
+        filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+      }
+      header .title {
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+      }
+      header .app-name {
+        color: var(--red);
+        font-weight: 700;
+        font-size: 16px;
+      }
+      header .app-sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .flow {
+        display: flex;
+        padding: 12px 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        align-items: center;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .step {
+        min-width: 110px;
+        padding: 10px 5px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--muted);
+        font-size: 14px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .step.active {
+        background: linear-gradient(
+          90deg,
+          rgba(184, 47, 47, 0.08),
+          rgba(0, 0, 0, 0.02)
+        );
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      .step.small {
+        min-width: 93px;
+        font-size: 13px;
+      }
+      main {
+        padding: 16px;
+        overflow: auto;
+        flex: 1 1 auto;
+      }
+      .panel {
+        display: block;
+        margin-bottom: 12px;
+      }
+      .list {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 10px;
+      }
+      .card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(0, 0, 0, 0.04)
+        );
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        justify-content: space-between;
+      }
+      .card .left {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--red);
+        font-weight: 700;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: none;
+        background: var(--red);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(184, 47, 47, 0.14);
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn.secondary {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        box-shadow: none;
+      }
+      .btn.link {
+        background: transparent;
+        color: var(--muted);
+        border: 0;
+        padding: 8px;
+      }
+      .nav-step {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 10px;
+      }
+      .wizard {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 1);
+        display: none;
+        z-index: 110;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .wizard .box {
+        width: 100%;
+        max-width: 900px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.015),
+          rgba(0, 0, 0, 0.06)
+        );
+        border-radius: 12px;
+        padding: 14px;
+        max-height: calc(100vh - 80px);
+        overflow: auto;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .wizard .step-content {
+        display: none;
+        overflow-y: scroll;
+        height: 100%;
+      }
+      .wizard .step-content.active {
+        display: block;
+      }
+      form .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .field {
+        flex: 1 1 220px;
+        display: flex;
+        flex-direction: column;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="number"],
+      select,
+      textarea {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        background: var(--glass);
+        color: #fff;
+        outline: none;
+      }
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+      .photos {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .photo-thumb {
+        width: 110px;
+        height: 110px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #111;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .coords {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(80px + var(--safe-bottom));
+        background: rgba(0, 0, 0, 0.75);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 10px;
+        display: none;
+        z-index: 120;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      nav.bottom-nav {
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.16), transparent);
+        padding: 8px calc(12px + env(safe-area-inset-left))
+          calc(12px + var(--safe-bottom))
+          calc(12px + env(safe-area-inset-right));
+        display: flex;
+        justify-content: center;
+      }
+      .nav-inner {
+        width: 100%;
+        max-width: 640px;
+        background: rgba(18, 18, 18, 0.45);
+        border-radius: 999px;
+        padding: 8px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      }
+      .nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 6px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .nav-item.active {
+        color: #fff;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(184, 47, 47, 0.06)
+        );
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+      }
+      .nav-item svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      @media (min-width: 720px) {
+        .list {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 1100px) {
+        .list {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" role="application" aria-label="Imóveis - RCA">
+      <header>
+        <img src="logo.png" alt="Logomarca" class="logo" />
+        <div class="title">
+          <div class="app-name">RCA</div>
+          <div class="app-sub">Imóveis</div>
+        </div>
+      </header>
+      <div class="flow" role="navigation" aria-label="Fluxo de seleção">
+        <div class="step" id="step-1">1. Distrito</div>
+        <div class="step small" id="step-2">2. Setor</div>
+        <div class="step small" id="step-3">3. Bairro</div>
+        <div class="step small" id="step-4">4. Logradouro</div>
+        <div class="step small" id="step-5">5. Imóveis</div>
+      </div>
+      <main>
+        <section class="panel" id="panel-1">
+          <h3>Escolha o Distrito</h3>
+          <div id="list-distritos" class="list" aria-live="polite"></div>
+          <div class="nav-step">
+            <button class="btn secondary" id="btn1-next" disabled>
+              Próximo →
+            </button>
+          </div>
+        </section>
+        <section class="panel" id="panel-2" style="display: none">
+          <h3>Escolha o Setor</h3>
+          <div id="list-setores" class="list" aria-live="polite"></div>
+          <div class="nav-step">
+            <button class="btn secondary" id="btn2-back">← Voltar</button>
+            <button class="btn secondary" id="btn2-next" disabled>
+              Próximo →
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-3" style="display: none">
+          <h3>Escolha o Bairro</h3>
+          <div id="list-bairros" class="list" aria-live="polite"></div>
+          <div class="nav-step">
+            <button class="btn secondary" id="btn3-back">← Voltar</button>
+            <button class="btn secondary" id="btn3-next" disabled>
+              Próximo →
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-4" style="display: none">
+          <h3>Escolha o Logradouro</h3>
+          <div id="list-logradouros" class="list" aria-live="polite"></div>
+          <div class="nav-step">
+            <button class="btn secondary" id="btn4-back">← Voltar</button>
+            <button class="btn secondary" id="btn4-next" disabled>
+              Próximo →
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-5" style="display: none">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 12px;
+              margin-bottom: 10px;
+            "
+          >
+            <h3>Imóveis</h3>
+            <div>
+              <button class="btn secondary" id="btn5-back">← Voltar</button>
+              <button class="btn" id="btnNewImovel">+ Novo Imóvel</button>
+            </div>
+          </div>
+          <div id="list-imoveis" class="list" aria-live="polite"></div>
+        </section>
+      </main>
+      <!-- Bottom navigation -->
+      <nav class="bottom-nav" role="navigation" aria-label="Menu principal">
+        <div class="nav-inner" role="menubar">
+          <div class="nav-item" data-tab="home" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V11.5z"
+              />
+            </svg>
+            <div>Home</div>
+          </div>
+          <div
+            class="nav-item active"
+            data-tab="imovel"
+            role="menuitem"
+            aria-current="page"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 13v8h6v-6h6v6h6v-8L12 3z" />
+            </svg>
+            <div>Imóvel</div>
+          </div>
+          <div class="nav-item" data-tab="contrib" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"
+              />
+            </svg>
+            <div>Contribuinte</div>
+          </div>
+          <div class="nav-item" data-tab="config" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8.6A3.4 3.4 0 1 1 12 15.4 3.4 3.4 0 0 1 12 8.6z" />
+              <path
+                d="M19.4 10a7.9 7.9 0 0 0 0 4l2.2 1.7-1.9 3.3-2.6-1a8 8 0 0 1-3.6 2.1l-.4 2.8h-3.5l-.4-2.8a8 8 0 0 1-3.6-2.1l-2.6 1L1.4 16 3.6 14a7.9 7.9 0 0 0 0-4L1.4 8.3 3.3 5 5.9 6a8 8 0 0 1 3.6-2.1L10 1h3.5l.4 2.9a8 8 0 0 1 3.6 2.1l2.6-1L22.6 8z"
+              />
+            </svg>
+            <div>Config</div>
+          </div>
+        </div>
+      </nav>
+
+    </div>
+    <div class="wizard" id="wizard" aria-hidden="true">
+      <div style="margin-top: 10px">
+        <div
+          style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap"
+        >
+          <div class="step small" id="wiz-step-1">Proprietário</div>
+          <div class="step small" id="wiz-step-2">Responsável IPTU</div>
+          <div class="step small" id="wiz-step-3">Localização</div>
+          <div class="step small" id="wiz-step-4">Área</div>
+          <div class="step small" id="wiz-step-5">Características</div>
+          <div class="step small" id="wiz-step-6">Fotos</div>
+        </div>
+
+        <form id="wizardForm" style="height: 75vh;" novalidate>
+          <div class="step-content" data-step="1">
+            <h4>Dados do Contribuinte (Proprietário)</h4>
+            <div class="row">
+              <div class="field">
+                <label class="muted">CPF/CNPJ</label
+                ><input id="p_cpfcnpj" type="text" placeholder="CPF ou CNPJ" />
+              </div>
+              <div class="field">
+                <label class="muted">Nome</label
+                ><input id="p_nome" type="text" placeholder="Nome completo" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Telefone</label
+                ><input id="p_tel" type="text" />
+              </div>
+              <div class="field">
+                <label class="muted">Email</label
+                ><input id="p_email" type="email" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step-content" data-step="2">
+            <h4>Dados do Responsável pelo IPTU</h4>
+            <div class="row">
+              <div class="field">
+                <label class="muted">CPF/CNPJ</label
+                ><input id="r_cpfcnpj" type="text" />
+              </div>
+              <div class="field">
+                <label class="muted">Nome</label
+                ><input id="r_nome" type="text" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Telefone</label
+                ><input id="r_tel" type="text" />
+              </div>
+              <div class="field">
+                <label class="muted">Email</label
+                ><input id="r_email" type="email" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step-content" data-step="3">
+            <h4>Localização (Endereço)</h4>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Cidade</label
+                ><input id="loc_cidade" type="text" />
+              </div>
+              <div class="field">
+                <label class="muted">Estado</label
+                ><input id="loc_estado" type="text" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Bairro</label
+                ><input id="loc_bairro" type="text" />
+              </div>
+              <div class="field">
+                <label class="muted">Logradouro</label
+                ><input id="loc_lograd" type="text" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Número</label
+                ><input id="loc_num" type="text" />
+              </div>
+              <div class="field">
+                <label class="muted">Complemento</label
+                ><input id="loc_comp" type="text" />
+              </div>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                margin-top: 8px;
+              "
+            >
+              <button
+                class="btn secondary"
+                id="btnCaptureLocation"
+                type="button"
+              >
+                Capturar localização
+              </button>
+              <div class="coords" id="coordsPreview">Lat: — , Lon: —</div>
+            </div>
+          </div>
+
+          <div class="step-content" data-step="4">
+            <h4>Área (m²)</h4>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Frente (m)</label
+                ><input id="area_frente" type="number" min="0" step="0.01" />
+              </div>
+              <div class="field">
+                <label class="muted">Fundo (m)</label
+                ><input id="area_fundo" type="number" min="0" step="0.01" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Lado Direito (m)</label
+                ><input id="area_ld" type="number" min="0" step="0.01" />
+              </div>
+              <div class="field">
+                <label class="muted">Lado Esquerdo (m)</label
+                ><input id="area_le" type="number" min="0" step="0.01" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step-content" data-step="5">
+            <h4>Características do Imóvel</h4>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Topografia</label
+                ><select id="c_topografia"></select>
+              </div>
+              <div class="field">
+                <label class="muted">Pedologia</label
+                ><select id="c_pedologia"></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Estrutura</label
+                ><select id="c_estrutura"></select>
+              </div>
+              <div class="field">
+                <label class="muted">Edificação</label
+                ><select id="c_edificacao"></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Tipo de uso</label
+                ><select id="c_tipo_uso"></select>
+              </div>
+              <div class="field">
+                <label class="muted">Revestimento Interno</label
+                ><select id="c_rev_int"></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Revestimento Externo</label
+                ><select id="c_rev_ext"></select>
+              </div>
+              <div class="field">
+                <label class="muted">Cobertura</label
+                ><select id="c_cobertura"></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="muted">Piso</label
+                ><select id="c_piso"></select>
+              </div>
+              <div class="field">
+                <label class="muted">Padrão da edificação</label
+                ><select id="c_padrao"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-content" data-step="6">
+            <h4>Fotos do Imóvel</h4>
+            <div class="small">
+              Retire/adicione N fotos. Use câmera (mobile) ou selecione da
+              galeria.
+            </div>
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                margin-top: 8px;
+              "
+            >
+              <input
+                id="photosInput"
+                type="file"
+                accept="image/*"
+                multiple
+                capture="environment"
+                style="display: none"
+              />
+              <button class="btn" id="btnAddPhoto" type="button">
+                Adicionar Fotos
+              </button>
+              <button class="btn secondary" id="btnClearPhotos" type="button">
+                Limpar fotos
+              </button>
+            </div>
+            <div class="photos" id="photosPreview"></div>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              justify-content: flex-end;
+              margin-top: 12px;
+            "
+          >
+            <button class="btn secondary" id="wizBack" type="button" disabled>
+              ← Voltar
+            </button>
+            <button class="btn secondary" id="wizNext" type="button">
+              Próximo →
+            </button>
+            <button
+              class="btn"
+              id="wizSave"
+              type="button"
+              style="display: none"
+            >
+              Salvar Imóvel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="imovel.js"></script>
+  </body>
+</html>
